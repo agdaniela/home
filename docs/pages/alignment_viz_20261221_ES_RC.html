@@ -10,7 +10,7 @@
 <style>
   :root{
     --bg:#e6f2fb;--panel:#d5e8f5;--ink:#1a2238;--muted:#5d6b85;--line:#bcd4e6;
-    --viz-max:1300px; /* ancho máx. del diagrama: bajalo (ej. 1000px) para verlo más chico */
+    --viz-max:1740px; /* ancho máx. del diagrama: bajalo (ej. 1000px) para verlo más chico */
     --strong:#1f4f8a;      /* azul oscuro: alineación fuerte */
     --weak:#7fb2e5;        /* azul claro: alineación débil */
     --none:#c9d2de;        /* gris: sin alineación */
@@ -50,7 +50,7 @@
   .legend .bar{width:80px;height:11px;border-radius:3px;display:inline-block;background:linear-gradient(90deg,#e0524d 0%,#ef8a4d 25%,#f2c14e 50%,#b6c84a 75%,#3fb96b 100%);}
   svg{display:block;width:100%;max-width:var(--viz-max);background:transparent;font-family:var(--font);}
   .node-label{font-size:11px;fill:var(--ink);cursor:default;font-weight:500;}
-  .oe-circle-label{font-size:9px;fill:#fff;font-weight:700;pointer-events:none;}
+  .oe-circle-label{font-size:7.5px;fill:#fff;font-weight:700;pointer-events:none;}
   .node-rect{cursor:pointer;}
   .link{fill:none;transition:opacity .18s;}
   .dim{opacity:.06 !important;}
@@ -129,6 +129,7 @@
 
 <div class="tabs">
   <button class="tab active" data-tab="A" onclick="switchTab('A')">Operaciones*</button>
+  <button class="tab" data-tab="RCxR" onclick="switchTab('RCxR')">RCxR</button>
   <button class="tab" data-tab="B" onclick="switchTab('B')">Cooperaciones Técnicas </button>
   <button class="tab" data-tab="resumen" onclick="switchTab('resumen')">Resumen por ER</button>
   <button class="tab" data-tab="agregada" onclick="switchTab('agregada')">Alineación agregada</button>
@@ -151,6 +152,10 @@
 <div class="tab-content active" id="tab-A">
   <div class="tab-intro" data-i18n="intro_A"><sup class="ast">*</sup>Operaciones activas desde la aprobación de la EBP (aprobadas bajo la EBP y heredadas) de acuerdo con los criterios de OVE (préstamos, garantías, grants). Pase el cursor sobre los círculos (RE) para ver el objetivo específico, y sobre las líneas para ver la justificación. <strong>Hacé clic para fijar lo resaltado</strong> (útil para scrollear sin perderlo); clic de nuevo o en un espacio vacío para soltar. </div>
   <svg id="chart-A"></svg>
+</div>
+<div class="tab-content" id="tab-RCxR">
+  <div class="tab-intro" data-i18n="intro_RCxR">Operaciones (préstamos, garantías, grants) con color de probabilidad de logro. El supraíndice indica la Revisión de Cartera basada en Resultados en que entra cada operación: <strong>I</strong> = primera revisión de cartera basada en resultados; <strong>II</strong> = segunda revisión. Pase el cursor sobre los círculos (RE) para ver el objetivo específico, y sobre las líneas para ver la justificación. <strong>Hacé clic para fijar lo resaltado</strong>; clic de nuevo o en un espacio vacío para soltar.</div>
+  <svg id="chart-RCxR"></svg>
 </div>
 <div class="tab-content" id="tab-B">
   <div class="tab-intro" data-i18n="intro_B">Cooperaciones Técnicas. Su alineación, cuando existe, es de alcance acotado.</div>
@@ -717,6 +722,10 @@ const TC_HEX="#6cb2e4";                                // celeste para CT
 // Operaciones en pipeline: se muestran con borde azul y fondo blanco (no llevan color de probabilidad)
 const PIPELINE_OPS = new Set([  /* agregar aquí los códigos de operaciones en pipeline, ej: "ME-L1350","ME-L1352" */  ]);
 function isPipeline(op){ return PIPELINE_OPS.has(op); }
+/* REV2_OPS: operaciones que entran en la II Revisión de Cartera basada en Resultados.
+   Llevan supraíndice "II" en la pestaña RCxR; el resto lleva "i". Editar a mano esta lista. */
+const REV2_OPS = new Set(["ES-L1135","ES-L1145","ES-L1151","ES-L1152","ES-L1155","ES-L1156","ES-L1159","ES-L1162","ES-L1163","ES-L1168","ES-L1173"]);
+function revMark(op){ return REV2_OPS.has(op) ? "II" : "I"; }
 let HAS_COLORS=false; let COLOR_OE_BY_OP={};
 function rebuildColors(){
   COLOR_OE_BY_OP={};
@@ -818,8 +827,11 @@ function drawSankeyBase(svgId, rows){
 
   // Layout
   const rowH=50, padTop=90, padBot=40, gapObj=16, gapPilar=30, pilarLabelH=26, objLabelH=0;
-  const colOps=250, colOE=70, colER=770, colObj=1140;
-  const wOps=150, wER=330, wObj=250, rCircle=13;
+  // Layout ancho + cuadros amplios (igual que la versión con colores). Aplica a TODAS las tabs.
+  const colOps=250, colOE=70, colER=920, colObj=1500;
+  const wOps=150, wER=400, wObj=380, rCircle=9;
+  const circStep=(rCircle*2+2);
+  const VBW=1740;
 
   // Y de ER (agrupados por pilar/obj), y posición de objetivos
   const yER={}; const objBox=[]; const pilarBox=[];
@@ -853,8 +865,8 @@ function drawSankeyBase(svgId, rows){
     const blockTop=oy;
     const circles=[];
     if(!solaGris){
-      oes.forEach((o,i)=>{ circles.push({...o, y: oy + i*(rCircle*2+6) + rCircle}); });
-      oy += n*(rCircle*2+6) + 18;
+      oes.forEach((o,i)=>{ circles.push({...o, y: oy + i*circStep + rCircle}); });
+      oy += n*circStep + 10;
     } else {
       oy += rowH + 10;
     }
@@ -864,7 +876,7 @@ function drawSankeyBase(svgId, rows){
   const opsBlockH=oy;
 
   const maxH=Math.max(erBlockH, opsBlockH, padTop) + padBot;
-  svg.attr("viewBox",`0 0 1300 ${maxH}`);
+  svg.attr("viewBox",`0 0 ${VBW} ${maxH}`);
 
   // Encabezados
   svg.append("text").attr("class","colhead").attr("x",colOps).attr("y",58).attr("text-anchor","middle").text("Operaciones");
@@ -1004,12 +1016,14 @@ function drawSankeyBase(svgId, rows){
   objBox.forEach(ob=>{
     const alObj = (ob.aligned!==undefined) ? ob.aligned : true;
     const g=svg.append("g").attr("data-node-obj",ob.obj);
-    g.append("rect").attr("class","node-rect").attr("x",colObj-wObj/2).attr("y",ob.yc-22).attr("width",wObj).attr("height",44).attr("rx",6)
+    // Texto del objetivo completo: wrap por palabra según el ancho del cuadro (hasta 3 líneas).
+    const _ol = wrapLabel(ob.obj, Math.floor((wObj-16)/6.0), 3);
+    const _oh = Math.max(44, _ol.length*14 + 14);   // alto del cuadro adaptado a las líneas
+    g.append("rect").attr("class","node-rect").attr("x",colObj-wObj/2).attr("y",ob.yc-_oh/2).attr("width",wObj).attr("height",_oh).attr("rx",6)
       .attr("fill", alObj?"#c4b799":"#e7e9ee").attr("opacity", alObj?0.28:0.9)
       .attr("stroke", alObj?"none":"#1f4f8a").attr("stroke-width",1.2).attr("stroke-dasharray", alObj?null:"4,3").attr("stroke-opacity", alObj?1:0.55);
-    const label=ob.obj.length>84?ob.obj.slice(0,82)+"…":ob.obj;
-    g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",ob.yc-2).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(label.slice(0,42));
-    if(label.length>42) g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",ob.yc+12).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(label.slice(42,84));
+    const _oty = ob.yc - (_ol.length-1)*7 + 4;
+    _ol.forEach((ln,ix)=>g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",_oty+ix*14).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(ln));
     // Badge "+N": nº de operaciones alineadas a este objetivo a nivel de objetivo (sin RE específico)
     const nOps = objOpCount[ob.obj] ? objOpCount[ob.obj].size : 0;
     g.style("cursor","pointer")
@@ -1017,7 +1031,7 @@ function drawSankeyBase(svgId, rows){
      .on("mousemove",ev=>showTip(tip.html(),ev)).on("mouseout",()=>{ hideTip(); clearHover(); });
     if(nOps>0){
       const bg=svg.append("g").attr("class","obj-badge").attr("data-badge-obj",ob.obj).style("cursor","pointer");
-      const bx=colObj+wObj/2-13, by=ob.yc-22-2;
+      const bx=colObj+wObj/2-13, by=ob.yc-_oh/2-2;
       bg.append("circle").attr("cx",bx).attr("cy",by).attr("r",11);
       bg.append("text").attr("x",bx).attr("y",by+3.5).attr("text-anchor","middle").text("+"+nOps);
       bg.on("mouseover",ev=>{ showTip(`<b>+${nOps} operación(es)</b> alineada(s) a este objetivo a nivel de objetivo (sin RE específico). Pasá el mouse para ver cuáles.`,ev); hoverByObj(ob.obj); })
@@ -1090,7 +1104,10 @@ function drawSankeyBase(svgId, rows){
 /* Despacho: con COLOR_OE cargado usa la versión coloreada; vacío, la simple. */
 function drawSankey(svgId, rows){ return HAS_COLORS ? drawSankeyColor(svgId, rows) : drawSankeyBase(svgId, rows); }
 
-function drawSankeyColor(svgId, rows){
+function drawSankeyColor(svgId, rows, opts){
+  opts = opts || {};
+  const COMPACT = !!opts.compact;      // circulitos más chicos y apilados: menos alto por operación
+  const REVISION = !!opts.revision;    // supraíndice i/II en cada operación (tab RCxR)
   const svg=d3.select(svgId); svg.selectAll("*").remove();
   PIN=false; HOVERON=false; svg.on("click", _chartClick);
   if(rows.length===0){ svg.attr("viewBox","0 0 1180 200"); svg.append("text").attr("x",590).attr("y",100).attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",15).text("No hay operaciones de este tipo."); return; }
@@ -1125,8 +1142,16 @@ function drawSankeyColor(svgId, rows){
 
   // Layout
   const rowH=50, padTop=90, padBot=40, gapObj=16, gapPilar=30, pilarLabelH=26, objLabelH=0;
-  const colOps=250, colOE=70, colER=770, colObj=1140;
-  const wOps=150, wER=330, wObj=250, rCircle=13;
+  // Layout ancho (para pantallas grandes) y cuadros de estrategia/objetivo amplios,
+  // para que los objetivos estratégicos se vean completos. Aplica a TODAS las tabs.
+  const colOps = 250;
+  const colOE  = 70;
+  const colER  = 920;
+  const colObj = 1500;
+  const wOps=150, wER = 400, wObj = 380;
+  const rCircle = 9;                      // circulitos RE compactos
+  const circStep = (rCircle*2+2);         // apilados más juntos (menos alto por operación)
+  const VBW = 1740;                       // ancho del viewBox
 
   // Y de ER (agrupados por pilar/obj), y posición de objetivos
   const yER={}; const objBox=[]; const pilarBox=[];
@@ -1160,8 +1185,8 @@ function drawSankeyColor(svgId, rows){
     const blockTop=oy;
     const circles=[];
     if(!solaGris){
-      oes.forEach((o,i)=>{ circles.push({...o, y: oy + i*(rCircle*2+6) + rCircle}); });
-      oy += n*(rCircle*2+6) + 18;
+      oes.forEach((o,i)=>{ circles.push({...o, y: oy + i*circStep + rCircle}); });
+      oy += n*circStep + (COMPACT?10:18);
     } else {
       oy += rowH + 10;
     }
@@ -1171,7 +1196,7 @@ function drawSankeyColor(svgId, rows){
   const opsBlockH=oy;
 
   const maxH=Math.max(erBlockH, opsBlockH, padTop) + padBot;
-  svg.attr("viewBox",`0 0 1300 ${maxH}`);
+  svg.attr("viewBox",`0 0 ${VBW} ${maxH}`);
   // Promedios continuos (solo tipo A). Ahora el color del ER de estrategia y sus líneas
   // se calcula SOLO con los RE de operación efectivamente alineados a ese ER (op|oe_id),
   // no con el promedio de toda la operación. Mezcla continua entre esos RE.
@@ -1300,6 +1325,13 @@ function drawSankeyColor(svgId, rows){
       .attr("fill",opColor).attr("opacity",pipe?1:0.95)
       .attr("stroke", pipe?"#1f4f8a":"none").attr("stroke-width", pipe?1.6:0);
     g.append("text").attr("class","node-label").attr("x",colOps).attr("y",ol.yc+4).attr("text-anchor","middle").style("fill",pipe?"#1f4f8a":inkOn(opName,isTC)).style("font-weight",700).text(ol.op);
+    // Supraíndice i/II (revisión de cartera) arriba a la derecha del cuadro — solo en RCxR
+    if(REVISION){
+      const mk=revMark(ol.op);
+      g.append("text").attr("x",colOps+wOps/2+3).attr("y",ol.yc-9)
+        .attr("text-anchor","start").style("fill","#1f4f8a").style("font-weight",700)
+        .style("font-size", mk==="II"?"12px":"11px").text(mk);
+    }
     if(!ol.solaGris) g.style("cursor","pointer")
       .on("mouseover",ev=>{ hoverByOp(ol.op); })
       .on("mouseout",()=>clearHover());
@@ -1348,19 +1380,20 @@ function drawSankeyColor(svgId, rows){
   objBox.forEach(ob=>{
     const alObj = (ob.aligned!==undefined) ? ob.aligned : true;
     const g=svg.append("g").attr("data-node-obj",ob.obj);
-    g.append("rect").attr("class","node-rect").attr("x",colObj-wObj/2).attr("y",ob.yc-22).attr("width",wObj).attr("height",44).attr("rx",6)
+    const _ol = wrapLabel(ob.obj, Math.floor((wObj-16)/6.0), 3);
+    const _oh = Math.max(44, _ol.length*14 + 14);
+    g.append("rect").attr("class","node-rect").attr("x",colObj-wObj/2).attr("y",ob.yc-_oh/2).attr("width",wObj).attr("height",_oh).attr("rx",6)
       .attr("fill", alObj?(isTC?"#c4b799":contHex(objAvg[ob.obj])):"#e7e9ee").attr("opacity", alObj?(isTC?0.28:0.82):0.9)
       .attr("stroke", alObj?"none":"#1f4f8a").attr("stroke-width",1.2).attr("stroke-dasharray", alObj?null:"4,3").attr("stroke-opacity", alObj?1:0.55);
-    const label=ob.obj.length>84?ob.obj.slice(0,82)+"…":ob.obj;
-    g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",ob.yc-2).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(label.slice(0,42));
-    if(label.length>42) g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",ob.yc+12).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(label.slice(42,84));
+    const _oty = ob.yc - (_ol.length-1)*7 + 4;
+    _ol.forEach((ln,ix)=>g.append("text").attr("class","node-label").attr("x",colObj-wObj/2+8).attr("y",_oty+ix*14).attr("font-weight",600).attr("fill",alObj?null:"#5d6b85").text(ln));
     const nOps = objOpCount[ob.obj] ? objOpCount[ob.obj].size : 0;
     g.style("cursor","pointer")
      .on("mouseover",ev=>{ showTip(`<b>Objetivo estratégico:</b><br>${ob.obj}`+(nOps?`<br><span style='color:#c8cfdc'>${nOps} operación(es) alineada(s) a nivel de objetivo</span>`:"")+(alObj?"":"<br><span style='color:#f0c060'>Sin Resultados Esperados alineados</span>"),ev); hoverByObj(ob.obj); })
      .on("mousemove",ev=>showTip(tip.html(),ev)).on("mouseout",()=>{ hideTip(); clearHover(); });
     if(nOps>0){
       const bg=svg.append("g").attr("class","obj-badge").attr("data-badge-obj",ob.obj).style("cursor","pointer");
-      const bx=colObj+wObj/2-13, by=ob.yc-22-2;
+      const bx=colObj+wObj/2-13, by=ob.yc-_oh/2-2;
       bg.append("circle").attr("cx",bx).attr("cy",by).attr("r",11);
       bg.append("text").attr("x",bx).attr("y",by+3.5).attr("text-anchor","middle").text("+"+nOps);
       bg.on("mouseover",ev=>{ showTip(`<b>+${nOps} operación(es)</b> alineada(s) a este objetivo a nivel de objetivo (sin RE específico). Pasá el mouse para ver cuáles.`,ev); hoverByObj(ob.obj); })
@@ -1428,7 +1461,13 @@ function drawSankeyColor(svgId, rows){
   }
 }
 
-let drawnB=false;
+let drawnB=false, drawnRCxR=false;
+/* Tab RCxR: siempre con colores (operaciones tipo A), compacto y con marca de revisión i/II. */
+function drawRCxR(){
+  // Solo operaciones tipo A que tienen color de probabilidad asignado (están en COLOR_OE_BY_OP).
+  const conColor = ROWS.filter(r=>r.op_type==="A" && COLOR_OE_BY_OP[r.op]);
+  drawSankeyColor("#chart-RCxR", conColor, {compact:true, revision:true}); drawnRCxR=true;
+}
 
 /* ===================== i18n (ES/EN) ===================== */
 var LANG = (function(){ try{ var e=document.getElementById('lang-src'); var v=e?e.textContent.trim():''; if(v && v.indexOf('@@')<0 && /ing/i.test(v)) return 'en'; }catch(x){} return 'es'; })();
@@ -1491,9 +1530,10 @@ function translateUI(){
 function renderAll(){
   computeStats();
   drawSankey("#chart-A", ROWS.filter(r=>r.op_type==="A"));
-  drawnB=false;
+  drawnB=false; drawnRCxR=false;
   // si la pestaña B está activa, redibujar
   if(document.getElementById("tab-B").classList.contains("active")){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B")); drawnB=true; }
+  if(document.getElementById("tab-RCxR").classList.contains("active")){ drawRCxR(); }
   buildTable();
   buildResumen();
   buildNoAlineadas();
@@ -1764,7 +1804,8 @@ function switchTab(name){
   document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
   document.getElementById("tab-"+name).classList.add("active");
   applyLegend();
-  if(name==="B"&&!drawnB){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B")); drawnB=true; } try{translateUI();}catch(e){}
+  if(name==="B"&&!drawnB){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B")); drawnB=true; }
+  if(name==="RCxR"&&!drawnRCxR){ drawRCxR(); } try{translateUI();}catch(e){}
 }
 
 /* ============================================================
