@@ -51,6 +51,8 @@
   svg{display:block;width:100%;max-width:var(--viz-max);background:transparent;font-family:var(--font);}
   .node-label{font-size:11px;fill:var(--ink);cursor:default;font-weight:500;}
   .oe-circle-label{font-size:7.5px;fill:#fff;font-weight:700;pointer-events:none;}
+  .crece-chip{display:inline-flex;align-items:center;gap:5px;background:#f3eefd;border:1px solid #d9c9f5;border-radius:12px;padding:2px 10px 2px 3px;color:#4c2889;font-weight:500;}
+  .crece-chip .crece-num{background:#6d28d9;color:#fff;font-weight:700;border-radius:10px;padding:1px 7px;font-size:10px;}
   .node-rect{cursor:pointer;}
   .link{fill:none;transition:opacity .18s;}
   .dim{opacity:.06 !important;}
@@ -148,9 +150,17 @@
   <div class="grp" data-i18n="leg8" style="margin-left:10px"><span style="font-weight:700;color:var(--ink)">Trazo:</span> <span class="sw" style="border-top-color:#8a97ad"></span> fuerte · <span class="sw" style="border-top-color:#8a97ad;border-top-style:dashed"></span> débil</div>
 </div>
 <div id="legend-note" data-i18n="legnote" style="margin:2px 36px 6px;font-size:11px;color:var(--muted);font-style:italic;max-width:1180px;line-height:1.5;">Probabilidad de logro por operación (revisión de cartera), escala 0–1: Baja=0, Media=0.5, Alta=1. El color de cada operación surge de la regla de agregación sobre sus Resultados Esperados (RE); el de los Resultados Esperados de la estrategia y los objetivos es el promedio simple (0–1) de las operaciones tipo A alineadas con probabilidad revisada — umbrales: ≤0.25 baja · 0.25–0.70 media · ≥0.70 alta. Las Cooperaciones Técnicas no llevan color de probabilidad (celeste).</div>
+<div id="legend-crece" style="margin:4px 36px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:11px;line-height:1.5;">
+  <span style="font-weight:700;color:#6d28d9;">Alineación a El Salvador CRECE:</span>
+  <span class="crece-chip"><span class="crece-num">P.1</span> Estabilidad macroeconómica y fortalecimiento fiscal</span>
+  <span class="crece-chip"><span class="crece-num">P.2</span> Vivienda y desarrollo urbano sostenible</span>
+  <span class="crece-chip"><span class="crece-num">P.3</span> Turismo sostenible y desarrollo territorial</span>
+  <span class="crece-chip"><span class="crece-num">P.4</span> MIPYMEs y acceso al financiamiento productivo</span>
+  <span class="crece-chip"><span class="crece-num">P.5</span> Internacionalización y competitividad</span>
+</div>
 
 <div class="tab-content active" id="tab-A">
-  <div class="tab-intro" data-i18n="intro_A"><sup class="ast">*</sup>Operaciones activas desde la aprobación de la EBP (aprobadas bajo la EBP y heredadas) de acuerdo con los criterios de OVE (préstamos, garantías, grants). Pase el cursor sobre los círculos (RE) para ver el objetivo específico, y sobre las líneas para ver la justificación. <strong>Hacé clic para fijar lo resaltado</strong> (útil para scrollear sin perderlo); clic de nuevo o en un espacio vacío para soltar. </div>
+  <div class="tab-intro" data-i18n="intro_A"><sup class="ast">*</sup>Operaciones activas (préstamos, garantías, grants). Pase el cursor sobre los círculos (RE) para ver el objetivo específico, y sobre las líneas para ver la justificación. <strong>Haz clic para fijar lo resaltado</strong> (útil para scrollear sin perderlo); clic de nuevo o en un espacio vacío para soltar. </div>
   <svg id="chart-A"></svg>
 </div>
 <div class="tab-content" id="tab-RCxR">
@@ -313,8 +323,6 @@ OE,ES-L1175,OE1,Continuidad educativa media y postsecundaria,ER1,YES,Impulsar tr
 OP,ES-L1175,,,,YES,Impulsar trayectorias educativas completas,High,Strong,"The general objective targets continuity in upper-secondary and postsecondary education, which evidences this result.",,,,,,,,,
 OE,ES-L1179,OE1,Uso de información económica oficial en decisiones,ER1,YES,Avanzar en la Provisión de Soluciones de Gobierno Electrónico,Low,Weak,"Bajo el objetivo Apoyar la transformación tecnológica del sector público, las palabras 'incrementar el uso de la información económica oficial para tomar decisiones' indican actuación sobre la gestión pública (división IFD/ICS), siendo el RE más cercano 'Avanzar en la Provisión de Soluciones de Gobierno Electrónico' pero sin evidenciar provisión de soluciones específicas.",,,,,,,,,
 OP,ES-L1179,,,,YES,Apoyar la transformación tecnológica del sector público,Low,Weak,"El objetivo general nombra 'incrementar el uso de la información económica oficial para tomar decisiones', alineándose a nivel general con la transformación tecnológica del sector público (división IFD/ICS) sin evidenciar un resultado específico.",,,,,,,,,
-OE,ES-O0018,OE1,Reducir vulnerabilidad a inundaciones,SO1,YES,"Ampliar el acceso a salud, agua y saneamiento, y vivienda",Low,Weak,"Bajo el objetivo de agua y saneamiento, la frase 'reducir la vulnerabilidad ... a eventos de inundaciones' apunta al sector (division INE/WSA), pero no evidencia RE 6.2 de cobertura de servicios, que es lo más cercano, pues no habla de expandir acceso.",,,,,,,,,
-OP,ES-O0018,,,,YES,"Ampliar el acceso a salud, agua y saneamiento, y vivienda",Low,Weak,"Con solo el objetivo general disponible, 'reducir la vulnerabilidad ... a eventos de inundaciones' se alinea a nivel de objetivo del sector de agua y saneamiento (INE/WSA) sin evidenciar un resultado específico.",,,,,,,,,
 OE,ES-O0023,OE1,Continuidad educativa postsecundaria para jovenes vulnerables,ER1,YES,Impulsar trayectorias educativas completas,High,Strong,"Bajo el objetivo educativo, las palabras 'Mejorar la continuidad educativa postsecundaria' evidencian promover trayectorias completas para jovenes vulnerables, y la division SCL/EDU confirma el sector.",,,,,,,,,
 OP,ES-O0023,,,,YES,Impulsar trayectorias educativas completas,High,Strong,Al menos un objetivo especifico (general en este caso) alinea fuertemente con este resultado del objetivo educativo.,,,,,,,,,
 OE,ES-T1348,OE1,Acelerar ejecucion de ES-L1151,ER1,YES,Mejorar la Gestión Presupuestaria,,,"Bajo el objetivo de finanzas públicas; el RE más cercano es 'Mejorar la Gestión Presupuestaria', pero el OE se centra en acelerar la ejecución y desembolsos de una operación específica (contratos y % de desembolso) sin evidenciar mejoras sistémicas de la gestión presupuestaria.",,,,,,,,,
@@ -726,6 +734,19 @@ function isPipeline(op){ return PIPELINE_OPS.has(op); }
    Llevan supraíndice "II" en la pestaña RCxR; el resto lleva "i". Editar a mano esta lista. */
 const REV2_OPS = new Set(["ES-L1135","ES-L1145","ES-L1151","ES-L1152","ES-L1155","ES-L1156","ES-L1159","ES-L1162","ES-L1163","ES-L1168","ES-L1173"]);
 function revMark(op){ return REV2_OPS.has(op) ? "II" : "I"; }
+/* CRECE_OPS: alineación de cada operación al Plan Regional El Salvador CRECE (pilares 1 a 5).
+   Lleva supraíndice "CRECE P.N" en las pestañas Operaciones y Cooperaciones Técnicas.
+   Editar a mano: código de operación -> número de pilar CRECE (1-5). */
+const CRECE_OPS = {
+  "ES-G1008":5,"ES-G1010":5,"ES-L1128":1,"ES-L1145":5,"ES-L1151":3,"ES-L1156":4,
+  "ES-L1157":5,"ES-L1162":4,"ES-L1163":4,"ES-L1168":1,"ES-L1172":1,"ES-L1173":3,
+  "ES-L1179":1,"ES-T1364":4,"ES-T1373":1,"ES-T1376":5,"ES-T1379":2,"ES-T1384":1,
+  "ES-T1386":1,"ES-T1388":4,"ES-T1396":1,"ES-T1403":3,"ES-T1405":4,"ES-T1408":1,
+  "ES-T1409":1,"ES-T1411":1,"ES-T1414":1,"ES-T1420":4,"ES-T1421":5,"ES-T1423":3,"ES-T1426":2,
+  "ES-T1424":2,
+  "ES-T1413":0,"ES-L1175":0   // 0 = alineada a CRECE sin pilar específico (dice solo "CRECE")
+};
+function creceMark(op){ if(!(op in CRECE_OPS)) return null; var p=CRECE_OPS[op]; return p ? ("CRECE P."+p+".") : "CRECE"; }
 let HAS_COLORS=false; let COLOR_OE_BY_OP={};
 function rebuildColors(){
   COLOR_OE_BY_OP={};
@@ -760,6 +781,9 @@ function applyLegend(){
   var show = HAS_COLORS && !(name==="tabla"||name==="resumen"||name==="agregada"||name==="resumenejec");
   if(lg) lg.style.display=show?"flex":"none";
   if(ln) ln.style.display=HAS_COLORS?"":"none";
+  // Leyenda CRECE: solo en Operaciones y Cooperaciones Técnicas
+  var lc=document.getElementById("legend-crece");
+  if(lc) lc.style.display=(name==="A"||name==="B")?"flex":"none";
 }
 function oeColorName(op,oe){const c=COLOR_OE[op+"|"+oe];return (c==="Verde"||c==="Amarillo"||c==="Rojo")?c:"Gris";}
 function oeHex(op,oe){return PROB_HEX[oeColorName(op,oe)];}
@@ -792,7 +816,9 @@ function contHex(v){
 }
 function inkOn(name,isTC){ if(isTC) return "#ffffff"; return (name==="Amarillo"||name==="Gris")?"#1a2238":"#ffffff"; }
 
-function drawSankeyBase(svgId, rows){
+function drawSankeyBase(svgId, rows, opts){
+  opts = opts || {};
+  const REVISION = !!opts.revision, CRECE = !!opts.crece;
   const svg=d3.select(svgId); svg.selectAll("*").remove();
   PIN=false; HOVERON=false; svg.on("click", _chartClick);
   const isTC = rows.every(r=>r.op_type==="B");
@@ -970,6 +996,18 @@ function drawSankeyBase(svgId, rows){
       .attr("fill",opColor).attr("opacity",pipe?1:(ol.solaGris?0.8:0.92))
       .attr("stroke", pipe?"#1f4f8a":"none").attr("stroke-width", pipe?1.6:0);
     g.append("text").attr("class","node-label").attr("x",colOps).attr("y",ol.yc+4).attr("text-anchor","middle").style("fill",pipe?"#1f4f8a":(ol.solaGris?"#1a2238":"#ffffff")).style("font-weight",700).text(ol.op);
+    if(REVISION){
+      const mk=revMark(ol.op);
+      g.append("text").attr("x",colOps+wOps/2+3).attr("y",ol.yc-9)
+        .attr("text-anchor","start").style("fill","#1f4f8a").style("font-weight",700)
+        .style("font-size", mk==="II"?"12px":"11px").text(mk);
+    }
+    if(CRECE){
+      const cm=creceMark(ol.op);
+      if(cm) g.append("text").attr("x",colOps+wOps/2+3).attr("y",ol.yc-9)
+        .attr("text-anchor","start").style("fill","#6d28d9").style("font-weight",700)
+        .style("font-size","9.5px").text(cm);
+    }
     if(!ol.solaGris) g.style("cursor","pointer")
       .on("mouseover",ev=>{ hoverByOp(ol.op); })
       .on("mouseout",()=>clearHover());
@@ -1102,12 +1140,13 @@ function drawSankeyBase(svgId, rows){
 }
 
 /* Despacho: con COLOR_OE cargado usa la versión coloreada; vacío, la simple. */
-function drawSankey(svgId, rows){ return HAS_COLORS ? drawSankeyColor(svgId, rows) : drawSankeyBase(svgId, rows); }
+function drawSankey(svgId, rows, opts){ return HAS_COLORS ? drawSankeyColor(svgId, rows, opts) : drawSankeyBase(svgId, rows, opts); }
 
 function drawSankeyColor(svgId, rows, opts){
   opts = opts || {};
   const COMPACT = !!opts.compact;      // circulitos más chicos y apilados: menos alto por operación
-  const REVISION = !!opts.revision;    // supraíndice i/II en cada operación (tab RCxR)
+  const REVISION = !!opts.revision;    // supraíndice I/II en cada operación (tab RCxR)
+  const CRECE = !!opts.crece;          // supraíndice CRECE P.N (tabs Operaciones y CT)
   const svg=d3.select(svgId); svg.selectAll("*").remove();
   PIN=false; HOVERON=false; svg.on("click", _chartClick);
   if(rows.length===0){ svg.attr("viewBox","0 0 1180 200"); svg.append("text").attr("x",590).attr("y",100).attr("text-anchor","middle").attr("fill","var(--muted)").attr("font-size",15).text("No hay operaciones de este tipo."); return; }
@@ -1325,12 +1364,19 @@ function drawSankeyColor(svgId, rows, opts){
       .attr("fill",opColor).attr("opacity",pipe?1:0.95)
       .attr("stroke", pipe?"#1f4f8a":"none").attr("stroke-width", pipe?1.6:0);
     g.append("text").attr("class","node-label").attr("x",colOps).attr("y",ol.yc+4).attr("text-anchor","middle").style("fill",pipe?"#1f4f8a":inkOn(opName,isTC)).style("font-weight",700).text(ol.op);
-    // Supraíndice i/II (revisión de cartera) arriba a la derecha del cuadro — solo en RCxR
+    // Supraíndice I/II (revisión de cartera) arriba a la derecha del cuadro — solo en RCxR
     if(REVISION){
       const mk=revMark(ol.op);
       g.append("text").attr("x",colOps+wOps/2+3).attr("y",ol.yc-9)
         .attr("text-anchor","start").style("fill","#1f4f8a").style("font-weight",700)
         .style("font-size", mk==="II"?"12px":"11px").text(mk);
+    }
+    // Supraíndice CRECE P.N (alineación al Plan Regional) — solo en Operaciones y CT
+    if(CRECE){
+      const cm=creceMark(ol.op);
+      if(cm) g.append("text").attr("x",colOps+wOps/2+3).attr("y",ol.yc-9)
+        .attr("text-anchor","start").style("fill","#6d28d9").style("font-weight",700)
+        .style("font-size","9.5px").text(cm);
     }
     if(!ol.solaGris) g.style("cursor","pointer")
       .on("mouseover",ev=>{ hoverByOp(ol.op); })
@@ -1529,10 +1575,10 @@ function translateUI(){
 
 function renderAll(){
   computeStats();
-  drawSankey("#chart-A", ROWS.filter(r=>r.op_type==="A"));
+  drawSankey("#chart-A", ROWS.filter(r=>r.op_type==="A"), {crece:true});
   drawnB=false; drawnRCxR=false;
   // si la pestaña B está activa, redibujar
-  if(document.getElementById("tab-B").classList.contains("active")){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B")); drawnB=true; }
+  if(document.getElementById("tab-B").classList.contains("active")){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B"), {crece:true}); drawnB=true; }
   if(document.getElementById("tab-RCxR").classList.contains("active")){ drawRCxR(); }
   buildTable();
   buildResumen();
@@ -1541,7 +1587,7 @@ function renderAll(){
   buildAgregada();
   try{translateUI();}catch(e){}
 }
-drawSankey("#chart-A", ROWS.filter(r=>r.op_type==="A"));
+drawSankey("#chart-A", ROWS.filter(r=>r.op_type==="A"), {crece:true});
 try{translateUI();}catch(e){}
 
 /* Toggle en vivo: muestra u oculta las alineaciones a nivel de Objetivo Estratégico. */
@@ -1804,7 +1850,7 @@ function switchTab(name){
   document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
   document.getElementById("tab-"+name).classList.add("active");
   applyLegend();
-  if(name==="B"&&!drawnB){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B")); drawnB=true; }
+  if(name==="B"&&!drawnB){ drawSankey("#chart-B", ROWS.filter(r=>r.op_type==="B"), {crece:true}); drawnB=true; }
   if(name==="RCxR"&&!drawnRCxR){ drawRCxR(); } try{translateUI();}catch(e){}
 }
 
